@@ -55,11 +55,17 @@ async def open_with(
 
 
 async def test_times_out_a_presence_query_at_a_1_ms_timeout_and_stays_connected(
-    opened: list[Channel],
+    proxy: DroppingProxy, opened: list[Channel]
 ) -> None:
     channel = await open_with(
-        opened, unique_channel_reference("option-presence"), presence_query_timeout_ms=1
+        opened,
+        unique_channel_reference("option-presence"),
+        base_url=proxy.url,
+        presence_query_timeout_ms=1,
     )
+
+    # A local server can answer in less than 1 ms, so the query does not reach it.
+    proxy.blackhole_open_links()
 
     with pytest.raises(CelerisConnectionError) as caught:
         await channel.segment("room").presence_list(page=1, per_page=10)
