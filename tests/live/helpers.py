@@ -71,7 +71,7 @@ def sign_raw_payload(
     express (malformed JSON, missing or wrongly typed fields)."""
     payload = base64.b64encode(payload_text.encode()).decode()
     digest = hmac.new(
-        signing_secret.encode(), payload.encode(), hashlib.sha512
+        signing_secret.encode(), payload.encode(), hashlib.sha256
     ).hexdigest()
     signature = base64.b64encode(f"{client_id}:{digest}".encode()).decode()
 

@@ -40,7 +40,7 @@ def sign_credentials() -> Credentials:
         json.dumps(claims, separators=(",", ":")).encode()
     ).decode()
     digest = hmac.new(
-        os.environ["CELERIS_SIGNING_SECRET"].encode(), payload.encode(), hashlib.sha512
+        os.environ["CELERIS_SIGNING_SECRET"].encode(), payload.encode(), hashlib.sha256
     ).hexdigest()
     signature = base64.b64encode(
         f"{os.environ['CELERIS_CLIENT_ID']}:{digest}".encode()
