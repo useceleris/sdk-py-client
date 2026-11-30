@@ -99,7 +99,7 @@ Never ship a signing secret in an application. A desktop app, a CLI or a device 
 
 ## Channels and connection
 
-`create_client()`, `client.channel()` and `channel.segment()` do no network work. Each `client.channel(reference)` call returns a new channel, and a new socket once connected. A reference is 1 to 255 ASCII letters, digits, hyphens or underscores.
+`create_client()`, `client.channel()` and `channel.segment()` do no network work. Each `client.channel(reference)` call returns a new channel, and a new socket once connected. A reference is 1 to 128 ASCII letters, digits, hyphens or underscores.
 
 | State               | Meaning                                                  |
 | ------------------- | -------------------------------------------------------- |
@@ -404,7 +404,7 @@ On success the state becomes `connected`, then `on_recovery` fires. Subscription
 | Replay lookback    | the outage plus 5 s, requested on reconnect                                                                            |
 | Dedup window       | `deduplication_window_size` message ids per channel, default 1024                                                      |
 | Close              | at most 5 s                                                                                                            |
-| Channel reference  | 1 to 255 ASCII letters, digits, hyphens or underscores                                                                 |
+| Channel reference  | 1 to 128 ASCII letters, digits, hyphens or underscores                                                                 |
 
 Received messages are never size-checked: they are already in memory when they arrive. A publish over your plan's cap returns locally and is rejected afterwards with a `MessageSizeLimitError`, and it still counts toward your usage. The cap counts the whole encoded command, not only the payload.
 

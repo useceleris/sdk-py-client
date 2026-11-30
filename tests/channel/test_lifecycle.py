@@ -352,6 +352,13 @@ async def test_creates_a_fresh_channel_per_call_and_validates_references_eagerly
     with pytest.raises(ConfigurationError, match=r"^Invalid channel reference\. Must"):
         client.channel("")
 
+    with pytest.raises(ConfigurationError) as caught:
+        client.channel("a" * 129)
+
+    assert str(caught.value) == (
+        "Invalid channel reference. Must be at most 128 characters."
+    )
+
     assert sockets == []
 
 
