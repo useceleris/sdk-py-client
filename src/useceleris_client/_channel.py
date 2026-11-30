@@ -277,6 +277,7 @@ class ChannelEventHandler:
 @dataclass(frozen=True)
 class ChannelInternals:
     base_url: str
+    app_id: str
     channel_reference: str
     allow_insecure_loopback: bool
     connect_timeout_ms: int
@@ -574,6 +575,7 @@ class Channel:
             handle = await open_connection(
                 {
                     "base_url": self._internals.base_url,
+                    "app_id": self._internals.app_id,
                     "channel_reference": self._internals.channel_reference,
                     "allow_insecure_loopback": self._internals.allow_insecure_loopback,
                     "recovery": recovery,

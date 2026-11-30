@@ -112,6 +112,13 @@ def client_id() -> str:
 # end function client_id
 
 
+def app_id() -> str:
+    return os.environ["CELERIS_APP_ID"]
+
+
+# end function app_id
+
+
 def signing_secret() -> str:
     return os.environ["CELERIS_SIGNING_SECRET"]
 
@@ -135,6 +142,7 @@ def client_with(
     # end function provide
 
     return create_client(
+        app_id=app_id(),
         base_url=base_url or websocket_url(),
         allow_insecure_loopback=True,
         credential_provider=provide,

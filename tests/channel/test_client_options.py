@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 
 from tests.helpers.channel import (
+    TEST_APP_ID,
     TEST_CREDENTIALS,
     ChannelSetup,
     create_client_channel,
@@ -57,7 +58,9 @@ async def provide(request: CredentialRequest) -> Credentials:
 
 def refusal(**options: Any) -> str:
     with pytest.raises(ConfigurationError) as caught:
-        create_client(**{"credential_provider": provide, **options})
+        create_client(
+            **{"app_id": TEST_APP_ID, "credential_provider": provide, **options}
+        )
 
     return str(caught.value)
 
@@ -214,7 +217,11 @@ class TestValidation:
     @pytest.mark.parametrize("option", TIMEOUT_OPTIONS)
     def test_accepts_a_timeout_from_1_ms_to_15_minutes(self, option: str) -> None:
         for value in (1, 900_000):
-            options: dict[str, Any] = {"credential_provider": provide, option: value}
+            options: dict[str, Any] = {
+                "app_id": TEST_APP_ID,
+                "credential_provider": provide,
+                option: value,
+            }
             assert isinstance(create_client(**options), Client)
 
         assert refusal(**{option: 900_001}) == (
@@ -227,6 +234,7 @@ class TestValidation:
     def test_accepts_maximum_reconnect_attempts_from_1_to_100(self) -> None:
         for value in (1, 100):
             options: dict[str, Any] = {
+                "app_id": TEST_APP_ID,
                 "credential_provider": provide,
                 "maximum_reconnect_attempts": value,
             }
@@ -248,6 +256,53 @@ class TestValidation:
         )
 
     # end method test_refuses_a_credential_provider_that_is_not_callable
+
+    @pytest.mark.parametrize("app_id", ["a", "A_1", TEST_APP_ID])
+    def test_accepts_an_app_id_of_letters_digits_or_underscores(
+        self, app_id: str
+    ) -> None:
+        assert isinstance(
+            create_client(app_id=app_id, credential_provider=provide), Client
+        )
+
+    # end method test_accepts_an_app_id_of_letters_digits_or_underscores
+
+    def test_refuses_an_empty_app_id(self) -> None:
+        assert (
+            refusal(app_id="") == "Invalid client options. app_id: Must not be empty."
+        )
+
+    # end method test_refuses_an_empty_app_id
+
+    @pytest.mark.parametrize(
+        "app_id", ["app.x", "app-x", "app/x", "app x", "appé", "app_x\n", "\napp_x"]
+    )
+    def test_refuses_an_app_id_with_a_character_that_is_not_allowed(
+        self, app_id: str
+    ) -> None:
+        message = refusal(app_id=app_id)
+
+        assert message == (
+            "Invalid client options. app_id: Must contain only ASCII letters, "
+            "digits or underscores (_)."
+        )
+        assert app_id not in message
+
+    # end method test_refuses_an_app_id_with_a_character_that_is_not_allowed
+
+    @pytest.mark.parametrize("app_id", [None, 1, b"app_x"])
+    def test_refuses_an_app_id_that_is_not_text(self, app_id: object) -> None:
+        assert refusal(app_id=app_id) == (
+            "Invalid client options. app_id: Input should be a valid string."
+        )
+
+    # end method test_refuses_an_app_id_that_is_not_text
+
+    def test_requires_an_app_id(self) -> None:
+        with pytest.raises(TypeError, match="app_id"):
+            create_client(credential_provider=provide)  # type: ignore[call-arg]
+
+    # end method test_requires_an_app_id
 
     @pytest.mark.parametrize(
         ("base_url", "rule"),
@@ -544,7 +599,9 @@ class TestLoopbackOptIn:
         )
 
         assert setup.channel.state == "connected"
-        assert sockets[0].url.startswith("ws://localhost:8080/channel/room-1?")
+        assert sockets[0].url.startswith(
+            f"ws://localhost:8080/channel/{TEST_APP_ID}.room-1?"
+        )
         await setup.channel.close()
 
     # end method test_connects_over_ws_to_localhost_when_opted_in

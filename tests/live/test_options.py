@@ -5,6 +5,7 @@ import pytest
 
 from tests.live.helpers import (
     DroppingProxy,
+    app_id,
     client_id,
     connected_channel,
     next_message,
@@ -40,6 +41,7 @@ async def open_with(
     # end function provide
 
     channel = create_client(
+        app_id=app_id(),
         base_url=base_url or websocket_url(),
         allow_insecure_loopback=True,
         credential_provider=provide,

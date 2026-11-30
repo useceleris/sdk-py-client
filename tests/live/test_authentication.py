@@ -4,6 +4,7 @@ from collections.abc import Callable
 import pytest
 
 from tests.live.helpers import (
+    app_id,
     client_id,
     client_with,
     connected_channel,
@@ -76,6 +77,30 @@ async def test_rejects_an_unknown_client_id() -> None:
 
 
 # end function test_rejects_an_unknown_client_id
+
+
+async def test_rejects_an_app_id_that_is_not_the_app_of_the_api_key() -> None:
+    # APPID-01: the server answers 403, which the client reports as Transport.
+    async def provide(request: CredentialRequest) -> Credentials:
+        return sign_credentials(client_id(), signing_secret())
+
+    # end function provide
+
+    channel = create_client(
+        app_id="app_00000000000000000000000000000000",
+        base_url=websocket_url(),
+        allow_insecure_loopback=True,
+        credential_provider=provide,
+    ).channel(unique_channel_reference("otherapp"))
+
+    with pytest.raises(CelerisConnectionError) as caught:
+        await channel.connect()
+
+    assert caught.value.code == "Transport"
+    assert channel.state == "failed"
+
+
+# end function test_rejects_an_app_id_that_is_not_the_app_of_the_api_key
 
 
 async def test_rejects_timestamps_outside_the_60_second_window() -> None:
@@ -210,6 +235,7 @@ async def test_requests_fresh_credentials_for_every_explicit_connect(
     # end function provide
 
     client = create_client(
+        app_id=app_id(),
         base_url=websocket_url(),
         allow_insecure_loopback=True,
         credential_provider=provide,

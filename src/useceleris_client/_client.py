@@ -17,7 +17,7 @@ from useceleris_client._constants import (
     MAXIMUM_TIMEOUT_MS,
 )
 from useceleris_client._credential_types import CredentialProvider
-from useceleris_client._credentials import CHANNEL_REFERENCE, BaseUrl
+from useceleris_client._credentials import CHANNEL_REFERENCE, AppId, BaseUrl
 from useceleris_client._errors import ConfigurationError
 from useceleris_client._message_id import generate_message_id
 from useceleris_client._parse_error import validate_input
@@ -28,6 +28,7 @@ _TimeoutMs = Annotated[int, Field(ge=1, le=MAXIMUM_TIMEOUT_MS)]
 
 
 class _ClientOptions(TypedDict):
+    app_id: AppId
     base_url: BaseUrl
     allow_insecure_loopback: bool
     connect_timeout_ms: _TimeoutMs
@@ -51,6 +52,7 @@ class Client:
     def __init__(
         self,
         *,
+        app_id: str,
         credential_provider: CredentialProvider,
         base_url: str = DEFAULT_BASE_URL,
         allow_insecure_loopback: bool = False,
@@ -69,6 +71,7 @@ class Client:
         options = validate_input(
             _CLIENT_OPTIONS,
             {
+                "app_id": app_id,
                 "base_url": base_url,
                 "allow_insecure_loopback": allow_insecure_loopback,
                 "connect_timeout_ms": connect_timeout_ms,
@@ -101,6 +104,7 @@ class Client:
         return Channel(
             ChannelInternals(
                 base_url=self._options["base_url"],
+                app_id=self._options["app_id"],
                 channel_reference=channel_reference,
                 allow_insecure_loopback=self._options["allow_insecure_loopback"],
                 connect_timeout_ms=self._options["connect_timeout_ms"],
@@ -126,6 +130,7 @@ class Client:
 
 def create_client(
     *,
+    app_id: str,
     credential_provider: CredentialProvider,
     base_url: str = DEFAULT_BASE_URL,
     allow_insecure_loopback: bool = False,
@@ -137,10 +142,12 @@ def create_client(
     maximum_reconnect_attempts: int = DEFAULT_MAXIMUM_RECONNECT_ATTEMPTS,
 ) -> Client:
     """Validates every option at once and raises ConfigurationError naming the
-    field and the rule it broke (CONFIG-01). Timeouts are 1 ms to 15 minutes,
+    field and the rule it broke (CONFIG-01). app_id is required: ASCII
+    letters, digits or underscores (APPID-01). Timeouts are 1 ms to 15 minutes,
     counts at least 1. maximum_reconnect_attempts, 1 to 100 and 10 by default,
     is how many failed reconnect attempts end recovery in failed."""
     return Client(
+        app_id=app_id,
         credential_provider=credential_provider,
         base_url=base_url,
         allow_insecure_loopback=allow_insecure_loopback,
