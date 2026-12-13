@@ -12,7 +12,12 @@ from useceleris_client import Channel
 
 ENVIRONMENT_FILE = Path(__file__).resolve().parents[2] / ".env"
 
-REQUIRED = ["CELERIS_WS_URL", "CELERIS_CLIENT_ID", "CELERIS_SIGNING_SECRET"]
+REQUIRED = [
+    "CELERIS_WS_URL",
+    "CELERIS_APP_ID",
+    "CELERIS_CLIENT_ID",
+    "CELERIS_SIGNING_SECRET",
+]
 
 
 def load_environment() -> None:
@@ -43,9 +48,9 @@ def realtime() -> str:
 
     if missing:
         pytest.exit(
-            f"{', '.join(missing)} not set. Copy the three CELERIS_* values into "
-            "a local .env (gitignored): CELERIS_WS_URL, CELERIS_CLIENT_ID and "
-            "CELERIS_SIGNING_SECRET. Any stack works.",
+            f"{', '.join(missing)} not set. Copy the four CELERIS_* values into "
+            "a local .env (gitignored): CELERIS_WS_URL, CELERIS_APP_ID, "
+            "CELERIS_CLIENT_ID and CELERIS_SIGNING_SECRET. Any stack works.",
             returncode=1,
         )
 

@@ -17,6 +17,8 @@ _SURROGATE = re.compile("[\ud800-\udfff]")
 
 _CHANNEL_REFERENCE = re.compile("[A-Za-z0-9_-]+")
 
+_APP_ID = re.compile("[A-Za-z0-9_]+")
+
 
 def _check_credential_value(value: str) -> str:
     if not value:
@@ -55,6 +57,22 @@ def _check_channel_reference(value: str) -> str:
 # end function _check_channel_reference
 
 
+def _check_app_id(value: str) -> str:
+    if not value:
+        raise PydanticCustomError("app_id", "Must not be empty")
+
+    if _APP_ID.fullmatch(value) is None:
+        raise PydanticCustomError(
+            "app_id",
+            "Must contain only ASCII letters, digits or underscores (_)",
+        )
+
+    return value
+
+
+# end function _check_app_id
+
+
 def _check_base_url(value: str) -> str:
     if not value:
         raise PydanticCustomError("base_url", "Must not be empty")
@@ -68,6 +86,8 @@ def _check_base_url(value: str) -> str:
 ChannelReference: TypeAlias = Annotated[str, AfterValidator(_check_channel_reference)]
 
 CHANNEL_REFERENCE = TypeAdapter(ChannelReference)
+
+AppId: TypeAlias = Annotated[str, AfterValidator(_check_app_id)]
 
 BaseUrl: TypeAlias = Annotated[str, AfterValidator(_check_base_url)]
 
@@ -123,6 +143,7 @@ Recovery: TypeAlias = Annotated[
 
 class ConnectionConfiguration(TypedDict):
     base_url: BaseUrl
+    app_id: AppId
     channel_reference: ChannelReference
     allow_insecure_loopback: NotRequired[bool]
     recovery: NotRequired[Recovery]

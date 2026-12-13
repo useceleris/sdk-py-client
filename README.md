@@ -65,7 +65,10 @@ def show(payload: bytes, metadata: MessageMetadata) -> None:
 
 
 async def main() -> None:
-    client = create_client(credential_provider=provide_credentials)
+    client = create_client(
+        app_id="app_0123456789abcdef0123456789abcdef",  # your app id
+        credential_provider=provide_credentials,
+    )
     channel = client.channel("room-42")
     chat = channel.segment("chat")
     chat.on_message(show)
@@ -80,7 +83,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Replace the URL and authorization with your own endpoint's. A connection does not receive its own publishes unless its credentials allow echo, so run a second copy to watch messages arrive.
+Replace the app id with the app id of your app. Replace the URL and authorization with your own endpoint's. A connection does not receive its own publishes unless its credentials allow echo, so run a second copy to watch messages arrive.
 
 ## Credentials
 
@@ -99,7 +102,9 @@ Never ship a signing secret in an application. A desktop app, a CLI or a device 
 
 ## Channels and connection
 
-`create_client()`, `client.channel()` and `channel.segment()` do no network work. Each `client.channel(reference)` call returns a new channel, and a new socket once connected. A reference is 1 to 255 ASCII letters, digits, hyphens or underscores.
+`create_client()` needs the `app_id` of your app. It has only ASCII letters, digits or underscores. The client checks it when you make the client, and a wrong value raises `ConfigurationError`. The client connects to `/channel/{app_id}.{channel reference}`.
+
+`create_client()`, `client.channel()` and `channel.segment()` do no network work. Each `client.channel(reference)` call returns a new channel, and a new socket once connected. A reference is 1 to 128 ASCII letters, digits, hyphens or underscores.
 
 | State               | Meaning                                                  |
 | ------------------- | -------------------------------------------------------- |
@@ -404,7 +409,7 @@ On success the state becomes `connected`, then `on_recovery` fires. Subscription
 | Replay lookback    | the outage plus 5 s, requested on reconnect                                                                            |
 | Dedup window       | `deduplication_window_size` message ids per channel, default 1024                                                      |
 | Close              | at most 5 s                                                                                                            |
-| Channel reference  | 1 to 255 ASCII letters, digits, hyphens or underscores                                                                 |
+| Channel reference  | 1 to 128 ASCII letters, digits, hyphens or underscores                                                                 |
 
 Received messages are never size-checked: they are already in memory when they arrive. A publish over your plan's cap returns locally and is rejected afterwards with a `MessageSizeLimitError`, and it still counts toward your usage. The cap counts the whole encoded command, not only the payload.
 
@@ -454,6 +459,7 @@ async def provide_credentials(request: CredentialRequest) -> Credentials:
 
 
 local = create_client(
+    app_id=os.environ["CELERIS_APP_ID"],
     credential_provider=provide_credentials,
     base_url=os.environ["CELERIS_WS_URL"],  # such as ws://localhost:<port>
     allow_insecure_loopback=True,  # permits ws:// to a loopback host only
@@ -475,7 +481,7 @@ uv sync
 uv run nox
 ```
 
-`uv sync` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv run nox` runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel alone, verify its contents and that it carries no signing facility). `uv run nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET` from a gitignored `.env` or the environment.
+`uv sync` creates `.venv` with the package and its development tools at the versions in `uv.lock`. `uv run nox` runs the whole check: lint, `mypy --strict`, the unit suites on every supported Python (which also type-check every Python snippet in this README and in EXAMPLES.md), and the package check (build, install the wheel alone, verify its contents and that it carries no signing facility). `uv run nox -s live` runs the acceptance suites against a real Celeris stack, reading `CELERIS_WS_URL`, `CELERIS_APP_ID`, `CELERIS_CLIENT_ID` and `CELERIS_SIGNING_SECRET` from a gitignored `.env` or the environment.
 
 Give a runtime dependency a range (`uv add "httpx>=0.28,<1"`) and pin a development tool exactly (`uv add --group dev "coverage==7.10.0"`). `make release` runs the check, builds, and uploads to PyPI from a clean git tree; `make release-test` rehearses on TestPyPI, and `make smoke` installs the published version in a fresh environment.
 

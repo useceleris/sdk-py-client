@@ -5,6 +5,7 @@ import pytest
 
 from tests.live.helpers import (
     GENERATED_MESSAGE_ID,
+    app_id,
     client_id,
     collect,
     connected_channel,
@@ -354,6 +355,7 @@ async def test_delivers_no_duplicate_under_a_publish_rate_limit(
     # A queue large enough for the whole burst, so that the publishes reach
     # the server instead of being refused with Backpressure in the client.
     publisher = create_client(
+        app_id=app_id(),
         base_url=websocket_url(),
         allow_insecure_loopback=True,
         publish_queue_size=10_000,

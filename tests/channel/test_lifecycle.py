@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 
 from tests.helpers.channel import (
+    TEST_APP_ID,
     TEST_CREDENTIALS,
     create_test_channel,
     establish,
@@ -337,7 +338,9 @@ async def test_fails_the_attempt_when_the_socket_closes_as_it_opens(
 async def test_creates_a_fresh_channel_per_call_and_validates_references_eagerly(
     sockets: list[FakeWebSocket],
 ) -> None:
-    client = create_client(base_url="wss://example.test", credential_provider=provide)
+    client = create_client(
+        app_id=TEST_APP_ID, base_url="wss://example.test", credential_provider=provide
+    )
 
     assert client.channel("room-1") is not client.channel("room-1")
 
@@ -352,6 +355,13 @@ async def test_creates_a_fresh_channel_per_call_and_validates_references_eagerly
     with pytest.raises(ConfigurationError, match=r"^Invalid channel reference\. Must"):
         client.channel("")
 
+    with pytest.raises(ConfigurationError) as caught:
+        client.channel("a" * 129)
+
+    assert str(caught.value) == (
+        "Invalid channel reference. Must be at most 128 characters."
+    )
+
     assert sockets == []
 
 
@@ -362,12 +372,16 @@ async def test_connects_to_the_built_in_endpoint_when_no_base_url_is_given(
     sockets: list[FakeWebSocket],
 ) -> None:
     # ENDPOINT-01: consumers do not configure where Celeris lives.
-    channel = create_client(credential_provider=provide).channel("room-1")
+    channel = create_client(app_id=TEST_APP_ID, credential_provider=provide).channel(
+        "room-1"
+    )
     pending = asyncio.ensure_future(channel.connect())
     await flush()
 
     assert len(sockets) == 1
-    assert sockets[0].url.startswith("wss://realtime.useceleris.com/channel/room-1?")
+    assert sockets[0].url.startswith(
+        f"wss://realtime.useceleris.com/channel/{TEST_APP_ID}.room-1?"
+    )
 
     sockets[0].open()
     await pending

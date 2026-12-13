@@ -65,9 +65,9 @@ def _is_loopback(hostname: str) -> bool:
 
 
 def create_credential_url(
-    base_url: SplitResult, channel_reference: str, credentials: Credentials
+    base_url: SplitResult, app_id: str, channel_reference: str, credentials: Credentials
 ) -> str:
-    path = f"{base_url.path.rstrip('/')}/channel/{channel_reference}"
+    path = f"{base_url.path.rstrip('/')}/channel/{app_id}.{channel_reference}"
     query = urlencode(
         {"payload": credentials.payload, "signature": credentials.signature}
     )

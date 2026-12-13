@@ -18,6 +18,7 @@ from websockets.http11 import Request, Response
 from websockets.sync.server import ServerConnection as SyncServerConnection
 from websockets.sync.server import serve as serve_on_a_thread
 
+from tests.helpers.channel import TEST_APP_ID
 from useceleris_client import (
     CelerisConnectionError,
     Credentials,
@@ -110,6 +111,7 @@ async def connect_to(url: str, events: Events, **options: Any) -> ConnectionHand
     return await open_connection(
         {
             "base_url": url,
+            "app_id": TEST_APP_ID,
             "channel_reference": "room-1",
             "allow_insecure_loopback": True,
         },
@@ -152,7 +154,7 @@ async def test_opens_with_the_credential_url_and_exchanges_binary_frames(
     handle = await connect_to(local_server.url, events)
 
     path = urlsplit(local_server.paths[0])
-    assert path.path == "/prefix/channel/room-1"
+    assert path.path == f"/prefix/channel/{TEST_APP_ID}.room-1"
     assert parse_qs(path.query) == {
         "payload": [CREDENTIALS.payload],
         "signature": [CREDENTIALS.signature],
@@ -440,6 +442,7 @@ async def test_a_client_round_trips_a_message_through_a_local_server() -> None:
 
     async with serve(echo, "127.0.0.1", 0) as running:
         client = create_client(
+            app_id=TEST_APP_ID,
             base_url=f"ws://127.0.0.1:{port_of(running)}",
             allow_insecure_loopback=True,
             credential_provider=provide,
@@ -484,6 +487,7 @@ async def test_reports_the_open_before_any_frame_sent_with_the_handshake() -> No
 
     async with serve(greet, "127.0.0.1", 0) as running:
         channel = create_client(
+            app_id=TEST_APP_ID,
             base_url=f"ws://127.0.0.1:{port_of(running)}",
             allow_insecure_loopback=True,
             credential_provider=provide,
@@ -606,6 +610,7 @@ async def test_answers_pings_while_a_listener_blocks_the_callers_loop() -> None:
         serving = threading.Thread(target=server.serve_forever, daemon=True)
         serving.start()
         channel = create_client(
+            app_id=TEST_APP_ID,
             base_url=f"ws://127.0.0.1:{server.socket.getsockname()[1]}",
             allow_insecure_loopback=True,
             credential_provider=provide,
@@ -651,6 +656,7 @@ async def test_close_joins_the_transport_thread(local_server: LocalServer) -> No
 async def test_leaves_no_thread_after_50_connect_and_close_cycles() -> None:
     async with serve(discard, "127.0.0.1", 0) as running:
         client = create_client(
+            app_id=TEST_APP_ID,
             base_url=f"ws://127.0.0.1:{port_of(running)}",
             allow_insecure_loopback=True,
             credential_provider=provide,

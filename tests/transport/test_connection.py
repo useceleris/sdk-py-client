@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from tests.helpers.channel import TEST_APP_ID
 from tests.helpers.tasks import failure_of, flush
 from tests.helpers.timers import FakeTimers
 from tests.helpers.websocket import FakeWebSocket
@@ -24,6 +25,7 @@ CREDENTIALS = Credentials(payload="a+/=&%識", signature="sig+/=")
 
 CONFIGURATION: ConnectionConfiguration = {
     "base_url": "wss://example.test/prefix/",
+    "app_id": TEST_APP_ID,
     "channel_reference": "room-1",
 }
 
@@ -78,7 +80,7 @@ class TestConnectionAttempt:
         )
 
         url = urlsplit(sockets[0].url)
-        assert url.path == "/prefix/channel/room-1"
+        assert url.path == f"/prefix/channel/{TEST_APP_ID}.room-1"
         assert parse_qs(url.query) == {
             "payload": [CREDENTIALS.payload],
             "signature": [CREDENTIALS.signature],
