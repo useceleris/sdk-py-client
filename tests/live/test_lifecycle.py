@@ -7,6 +7,7 @@ import pytest
 
 from tests.live.helpers import (
     DroppingProxy,
+    app_id,
     client_id,
     connected_channel,
     next_message,
@@ -57,6 +58,7 @@ def proxied_channel(
     # end function provide
 
     channel = create_client(
+        app_id=app_id(),
         base_url=proxy.url,
         allow_insecure_loopback=True,
         credential_provider=provide,
@@ -127,6 +129,7 @@ async def test_times_out_at_a_1_ms_connect_timeout_against_the_real_server(
     # end function provide
 
     channel = create_client(
+        app_id=app_id(),
         base_url=websocket_url(),
         allow_insecure_loopback=True,
         connect_timeout_ms=1,

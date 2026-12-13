@@ -18,7 +18,7 @@ from useceleris_client import Channel, MessageMetadata
 pytestmark = pytest.mark.live
 
 # The server keeps at most this many messages per segment for replay.
-BACKLOG_CAPACITY = 100
+BACKLOG_CAPACITY = 256
 
 
 @pytest.fixture
@@ -173,7 +173,7 @@ async def test_replays_in_publish_order(opened: list[Channel]) -> None:
 
 
 @pytest.mark.timeout(120)
-async def test_replays_at_most_the_last_100_messages_of_a_segment(
+async def test_replays_at_most_the_last_256_messages_of_a_segment(
     opened: list[Channel],
 ) -> None:
     reference = unique_channel_reference("replay-capacity")
@@ -195,7 +195,7 @@ async def test_replays_at_most_the_last_100_messages_of_a_segment(
     assert bodies(history) == published[-BACKLOG_CAPACITY:]
 
 
-# end function test_replays_at_most_the_last_100_messages_of_a_segment
+# end function test_replays_at_most_the_last_256_messages_of_a_segment
 
 
 async def test_replays_only_the_window_of_a_numeric_replay_claim(

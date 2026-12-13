@@ -5,6 +5,7 @@ import pytest
 
 from tests.live.helpers import (
     DroppingProxy,
+    app_id,
     client_id,
     connected_channel,
     next_message,
@@ -101,7 +102,10 @@ async def test_a_silently_dead_path_is_found_and_recovered(
     # end function provide
 
     channel = create_client(
-        base_url=proxy.url, allow_insecure_loopback=True, credential_provider=provide
+        app_id=app_id(),
+        base_url=proxy.url,
+        allow_insecure_loopback=True,
+        credential_provider=provide,
     ).channel(reference)
     opened.append(channel)
     channel.segment("chat").subscribe()

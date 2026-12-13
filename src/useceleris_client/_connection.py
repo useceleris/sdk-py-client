@@ -181,8 +181,8 @@ async def open_connection(
             CelerisConnectionError(
                 "Transport",
                 "WebSocket handshake failed: the server refused the connection or "
-                "could not be reached. Check the base URL, the credentials and "
-                "the channel reference.",
+                "could not be reached. Check the base URL, the app id, the "
+                "credentials and the channel reference.",
             )
         )
 
@@ -239,7 +239,7 @@ async def open_connection(
         try:
             socket = WebSocket(
                 create_credential_url(
-                    base_url, config["channel_reference"], credentials
+                    base_url, config["app_id"], config["channel_reference"], credentials
                 )
             )
         except Exception:

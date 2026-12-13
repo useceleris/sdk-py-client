@@ -6,6 +6,7 @@ import pytest
 from tests.live.helpers import (
     DeliveredMessage,
     DroppingProxy,
+    app_id,
     client_id,
     connected_channel,
     next_message,
@@ -136,7 +137,10 @@ async def set_up(
     # end function provide
 
     receiver = create_client(
-        base_url=proxy.url, allow_insecure_loopback=True, credential_provider=provide
+        app_id=app_id(),
+        base_url=proxy.url,
+        allow_insecure_loopback=True,
+        credential_provider=provide,
     ).channel(reference)
     opened.append(receiver)
     recoveries: list[RecoveryEvent] = []

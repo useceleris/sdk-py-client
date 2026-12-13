@@ -15,6 +15,8 @@ from useceleris_client import create_client
 from useceleris_client._channel import Channel, ChannelInternals
 from useceleris_client._credential_types import Credentials
 
+TEST_APP_ID = "app_0123456789abcdef0123456789abcdef"
+
 TEST_CREDENTIALS = Credentials(payload="payload-1", signature="signature-1")
 
 
@@ -44,6 +46,7 @@ def create_test_channel(timers: FakeTimers, **overrides: Any) -> ChannelSetup:
     credential_provider = AsyncMock(return_value=TEST_CREDENTIALS)
     internals: dict[str, Any] = {
         "base_url": "wss://example.test/",
+        "app_id": TEST_APP_ID,
         "channel_reference": "room-1",
         "allow_insecure_loopback": False,
         "connect_timeout_ms": 15_000,
@@ -92,6 +95,7 @@ def create_client_channel(
     monkeypatch.setattr(random, "random", lambda: clocks.random_value)
     client = create_client(
         **{
+            "app_id": TEST_APP_ID,
             "credential_provider": credential_provider,
             "base_url": "wss://example.test",
             **options,

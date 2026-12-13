@@ -64,7 +64,7 @@ MESSAGE_ID_RANDOM_BYTES = 16
 # is this package's; a test keeps it equal to the installed distribution.
 SDK_LANGUAGE = "py"
 
-SDK_VERSION = "1.1.0"
+SDK_VERSION = "2.0.0"
 
 # Decoder bounds. These limit parsing work and recursion, not message size; no
 # legitimate server message approaches them.
@@ -113,7 +113,7 @@ PRESENCE_LIST_COMMAND = "PRES_LIST"
 
 MAXIMUM_PRESENCE_PAGE_SIZE = 100
 
-MAXIMUM_CHANNEL_REFERENCE_LENGTH = 255
+MAXIMUM_CHANNEL_REFERENCE_LENGTH = 128
 
 # Recovery (CONFIG-01). Failed reconnect attempts allowed per budget before
 # the channel fails: the default, and the most maximum_reconnect_attempts

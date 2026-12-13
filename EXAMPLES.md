@@ -21,12 +21,15 @@ async def provide_credentials(request: CredentialRequest) -> Credentials:
     return Credentials(payload=body["payload"], signature=body["signature"])
 
 
-client = create_client(credential_provider=provide_credentials)
+client = create_client(
+    app_id="app_0123456789abcdef0123456789abcdef",  # your app id
+    credential_provider=provide_credentials,
+)
 ```
 
 The request carries `channel_reference`, `reason` (`"initial"` or `"reconnect"`) and, on reconnect, `disconnected_at` and `replay_lookback_ms`. Send what your endpoint needs; it decides the claims.
 
-`create_client` performs no network work, and neither do `client.channel()`, `channel.segment(id)` and `channel.default_segment()`. Nothing connects until `connect()`. The endpoint is built in; set `base_url` only for a local or self-hosted stack (`ws://` also needs `allow_insecure_loopback=True`).
+`app_id` is required. It has only ASCII letters, digits or underscores. `create_client` performs no network work, and neither do `client.channel()`, `channel.segment(id)` and `channel.default_segment()`. Nothing connects until `connect()`. The endpoint is built in; set `base_url` only for a local or self-hosted stack (`ws://` also needs `allow_insecure_loopback=True`).
 
 ## Connect and observe the lifecycle
 

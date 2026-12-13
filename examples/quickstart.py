@@ -9,7 +9,8 @@ signer below stands in for YOUR application's credential endpoint; in
 production keep the signing secret server-side (useceleris-server) and fetch
 credentials from there.
 
-Run with CELERIS_WS_URL, CELERIS_CLIENT_ID and CELERIS_SIGNING_SECRET set.
+Run with CELERIS_WS_URL, CELERIS_APP_ID, CELERIS_CLIENT_ID and
+CELERIS_SIGNING_SECRET set.
 """
 
 import asyncio
@@ -40,7 +41,7 @@ def sign_credentials() -> Credentials:
         json.dumps(claims, separators=(",", ":")).encode()
     ).decode()
     digest = hmac.new(
-        os.environ["CELERIS_SIGNING_SECRET"].encode(), payload.encode(), hashlib.sha512
+        os.environ["CELERIS_SIGNING_SECRET"].encode(), payload.encode(), hashlib.sha256
     ).hexdigest()
     signature = base64.b64encode(
         f"{os.environ['CELERIS_CLIENT_ID']}:{digest}".encode()
@@ -62,6 +63,7 @@ async def provide_credentials(request: CredentialRequest) -> Credentials:
 
 async def main() -> None:
     client = create_client(
+        app_id=os.environ["CELERIS_APP_ID"],
         base_url=os.environ["CELERIS_WS_URL"],
         # A local ws:// stack; production uses wss://.
         allow_insecure_loopback=True,
