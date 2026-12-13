@@ -14,9 +14,8 @@ concurrency:
 
 jobs:
   release-version:
-    # The workflow file lives on main so GitHub can dispatch it. A production
-    # release itself may run only from the reviewed release branch.
-    if: github.ref == 'refs/heads/release'
+    # A maintainer starts this workflow manually, from main only.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -52,7 +51,7 @@ jobs:
 
   # Keep the release protected by every ordinary CI gate.
   check:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     needs: release-version
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -70,7 +69,7 @@ jobs:
       - run: uv run --locked nox
 
   build:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     needs: [release-version, check]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -93,7 +92,7 @@ jobs:
           retention-days: 30
 
   publish:
-    if: github.ref == 'refs/heads/release'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
