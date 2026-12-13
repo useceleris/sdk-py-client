@@ -52,17 +52,8 @@ release. Its pull request goes to `main`.
 3. After those jobs pass, the `publish` job waits at the `any` environment.
    Review the run and select **Approve and deploy**.
 4. The approved job uploads the already-built artifacts to PyPI using Trusted
-   Publishing.
-5. Confirm the package is available, then tag the exact `main` commit that the
-   run used and create a GitHub Release:
-
-   ```sh
-   git switch main
-   git pull --ff-only
-   git status --short
-   git tag -a v1.1.0 -m "v1.1.0"
-   git push origin v1.1.0
-   ```
+   Publishing. Then it makes the tag `vX.Y.Z` on the release commit and the
+   GitHub Release.
 
 The tag is the audit record for the immutable PyPI version. Do not rerun a
 workflow after PyPI has accepted that version: PyPI versions cannot be
