@@ -18,15 +18,18 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
       - name: Verify the final release version
+        id: version
         shell: bash
         run: |
-          python - <<'PY'
+          version=$(python - <<'PY'
           import re
           import tomllib
           from pathlib import Path
@@ -47,7 +50,21 @@ jobs:
               raise SystemExit(
                   f"SDK_VERSION {sdk_version} does not match project version {project_version}"
               )
+
+          print(project_version)
           PY
+          )
+
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null || status=$?
+          if [[ "$status" -eq 0 ]]; then
+            echo "Tag v$version exists; set a new version."
+            exit 1
+          elif [[ "$status" -ne 2 ]]; then
+            exit "$status"
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   # Keep the release protected by every ordinary CI gate.
   check:
@@ -93,7 +110,7 @@ jobs:
 
   publish:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: [release-version, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # The configured required reviewer pauses this job before it receives the
@@ -103,7 +120,10 @@ jobs:
       name: any
       url: https://pypi.org/p/useceleris-client/
     permissions:
+      contents: write
       id-token: write
+    env:
+      VERSION: ${{ needs.release-version.outputs.version }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -112,3 +132,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.2.0
       - name: Publish the approved distribution
         run: uv publish dist/*
+      - name: Tag the release commit and make the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
